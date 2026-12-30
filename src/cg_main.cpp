@@ -28,7 +28,10 @@
 #include "sfml_main_window.h"
 #include "daily_stage.h"
 
-static bool IsStageId(const std::wstring& leaf) {
+static bool IsStageId(const std::filesystem::path& selected) {
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(selected / L"stage_story.flag", ec)) return true;
+    const std::wstring leaf = selected.filename().wstring();
     static const wchar_t* ids[] = {
         L"st_1133001",
         L"st_1020001", L"st_1020002", L"st_1020004", L"st_1020005",
@@ -59,7 +62,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	{
 		std::filesystem::path selected = std::filesystem::path(selectedFolderPath);
 		const std::wstring leaf = selected.filename().wstring();
-		if (IsStageId(leaf)) {
+		if (IsStageId(selected)) {
 			std::filesystem::path assets = selected.parent_path().parent_path();
 			std::filesystem::path game = assets.parent_path();
 			const std::wstring id = leaf.substr(3);

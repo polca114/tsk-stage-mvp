@@ -1,4 +1,4 @@
-
+﻿
 
 #include "sfml_main_window.h"
 

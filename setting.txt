@@ -1,0 +1,9 @@
+{
+    "extensions": {
+        "atlas": ".atlas.txt",
+        "skel": ".skel.bytes",
+        "voice": ".m4a",
+        "sceneText": ".json"
+    },
+    "fontPath": "NotoSansCJK-Regular.ttc"
+}

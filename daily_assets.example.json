@@ -1,0 +1,28 @@
+{
+  "sprites": {
+    "アポロ-制服3": {
+      "kind": "spine",
+      "folder": "Characters/HighQuality/REPLACE_WITH_ACTUAL_FOLDER",
+      "binary": true,
+      "x": 640,
+      "y": 0,
+      "scale": 0.85,
+      "layer": 20
+    },
+    "STILL_001": {
+      "kind": "image",
+      "path": "Adventure/REPLACE_WITH_ACTUAL_FOLDER/STILL_001.png",
+      "layer": 10
+    }
+  },
+  "backgrounds": {
+    "bg_adv_019_1_back": "Adventure/BackGrounds/bg_adv_019_1_back.png"
+  },
+  "bgm": {
+    "BGM_A012": "Sound/Bgm/BGM_A012.m4a"
+  },
+  "se": {
+    "SE_3002": "Sound/Se/SE_3002.m4a"
+  },
+  "voices": {}
+}

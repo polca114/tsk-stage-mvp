@@ -1,0 +1,10 @@
+{
+    "extensions":
+    {
+        "atlas": ".atlas",
+        "skel": ".skel",
+        "voice": ".m4a",
+        "sceneText": ".json"
+    },
+    "fontPath": "C:\\Windows\\Fonts\\yumindb.ttf"
+}

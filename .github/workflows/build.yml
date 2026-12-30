@@ -15,7 +15,22 @@ jobs:
       - name: Fetch dependencies
         shell: pwsh
         run: |
-          cmake -S src\deps -B src\deps\_build
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path src\deps\SFML-3.0.2,src\deps\spine-cpp-4.0,src\deps\nlohmann,src\deps\_tmp | Out-Null
+          curl.exe -L --retry 5 --retry-delay 3 -o sfml.zip 'https://www.sfml-dev.org/files/SFML-3.0.2-windows-vc17-64-bit.zip'
+          if ((Get-Item sfml.zip).Length -lt 1000000) { throw 'SFML download invalid' }
+          Expand-Archive sfml.zip -DestinationPath src\deps\_tmp -Force
+          Copy-Item src\deps\_tmp\SFML-3.0.2\include -Destination src\deps\SFML-3.0.2 -Recurse -Force
+          Copy-Item src\deps\_tmp\SFML-3.0.2\lib -Destination src\deps\SFML-3.0.2 -Recurse -Force
+          Copy-Item src\deps\_tmp\SFML-3.0.2\bin\sfml-*-3.dll -Destination x64\Release -Force
+          curl.exe -L --retry 5 --retry-delay 3 -o spine.zip 'https://github.com/EsotericSoftware/spine-runtimes/archive/refs/heads/4.0.zip'
+          if ((Get-Item spine.zip).Length -lt 100000) { throw 'spine download invalid' }
+          Expand-Archive spine.zip -DestinationPath src\deps\_tmp -Force
+          Copy-Item src\deps\_tmp\spine-runtimes-4.0\spine-cpp\spine-cpp\include -Destination src\deps\spine-cpp-4.0 -Recurse -Force
+          Copy-Item src\deps\_tmp\spine-runtimes-4.0\spine-cpp\spine-cpp\src -Destination src\deps\spine-cpp-4.0 -Recurse -Force
+          curl.exe -L --retry 5 --retry-delay 3 -o src\deps\nlohmann\json.hpp 'https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp'
+          if ((Get-Item src\deps\nlohmann\json.hpp).Length -lt 100000) { throw 'json download invalid' }
+          Get-ChildItem src\deps\SFML-3.0.2 -Recurse -Depth 1 | Select-Object FullName
       - name: Build Release x64
         shell: pwsh
         run: |

@@ -41,6 +41,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	std::wstring selectedFolderPath = win_dialogue::SelectFolder(L"Select Stills/st_XXXXXXXX folder", nullptr);
 	if (selectedFolderPath.empty())return 0;
 
+	int startTextHandoff = 0;
+	bool leafHandoff = false;
+
 	// 283 has downloaded stage assets: play its daily story and CG through the
 	// stage player. Other forms keep the original CG player.
 	{
@@ -52,16 +55,37 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 			std::filesystem::path scenario = game / L"Adventure" / L"ImportChara" /
 				L"CharaScenario1133001.book.json";
 			int grids = 0;
+			int startText = 0;
+			bool hasCg = false;
 			try {
 				std::ifstream f(scenario);
 				daily::Json j = daily::Json::parse(f);
 				grids = static_cast<int>(j.at("importGridList").size());
+				if (grids >= 5) {
+					const auto& rows = j.at("importGridList").at(4).at("rows");
+					for (const auto& row : rows) {
+						const auto& cells = row.at("strings");
+						if (!cells.is_array() || cells.empty()) continue;
+						const auto cmd = cells.at(0).get<std::string>();
+						if (cmd == "BgEvent") { hasCg = true; break; }
+						if (cells.size() > 13 && cells.at(13).is_string() && !cells.at(13).get<std::string>().empty()) ++startText;
+					}
+				}
 			} catch (...) { grids = 0; }
 			if (grids > 0) {
 				try {
-					daily::Stage stage(selectedFolderPath, grids >= 5 ? 4 : 0);
-					stage.run();
-					return 0;
+					daily::g_cgHandoff = false;
+					{
+						daily::Stage stage(selectedFolderPath, grids >= 5 ? 4 : 0);
+						stage.run();
+					}
+					if (!daily::g_cgHandoff) return 0;
+					// Stage stopped at BgEvent; continue into the normal CG player.
+					// The H-scene is the first text entry after that BgEvent.
+					if (hasCg) {
+						startTextHandoff = startText;
+						leafHandoff = true;
+					}
 				} catch (...) { /* fall back to CG player */ }
 			}
 		}
@@ -99,6 +123,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 		std::vector<std::string> animationNames;
 		clst::SearchAndLoadScenarioFile(folderPath, textData, animationNames);
 		sfmlMainWindow.setScenarioData(textData, animationNames);
+		if (leafHandoff && folderPath == selectedFolderPath) sfmlMainWindow.setTextIndex(startTextHandoff);
 
 		int iRet = sfmlMainWindow.display();
 		if (iRet == 1)

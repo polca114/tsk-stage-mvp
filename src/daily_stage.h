@@ -9,6 +9,7 @@
 namespace daily {
 inline constexpr unsigned StageW = 1280, StageH = 720;
 inline constexpr float W = static_cast<float>(StageW), H = static_cast<float>(StageH);
+inline bool g_cgHandoff = false;
 
 inline std::wstring cleanText(std::string_view s) {
     auto text = win_text::WidenUtf8(std::string(s));
@@ -250,7 +251,7 @@ class Stage {
         case Kind::Sprite: sprite(r); break;
         case Kind::SpriteOff: removeSprite(r, false); break;
         case Kind::CharacterOff: removeSprite(r, true); break;
-        case Kind::BgEvent: setCgBackground(r); break;
+        case Kind::BgEvent: g_cgHandoff = true; window_.close(); break;
         case Kind::Bgm: {
             const auto p = resources_.bgm(r.get(Arg1));
             if (p.empty()) log_.row(r, "BGM not found; keeping previous");

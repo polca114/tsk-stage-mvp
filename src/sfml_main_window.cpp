@@ -407,6 +407,13 @@ bool CSfmlMainWindow::setFont(const std::string& fontFilePath, bool bold, bool i
 	return true;
 }
 
+void CSfmlMainWindow::setTextIndex(size_t nIndex)
+{
+	if (m_textData.empty()) return;
+	m_nTextIndex = (std::min)(nIndex, m_textData.size() - 1);
+	updateMessageText();
+}
+
 void CSfmlMainWindow::setScenarioData(std::vector<adv::TextDatum>& textData, std::vector<std::string>& animationNames)
 {
 	m_textData = std::move(textData);

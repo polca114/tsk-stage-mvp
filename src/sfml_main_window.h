@@ -1,4 +1,4 @@
-#ifndef SFML_MAIN_WINDOW_H_
+﻿#ifndef SFML_MAIN_WINDOW_H_
 #define SFML_MAIN_WINDOW_H_
 
 #include <memory>
@@ -84,6 +84,7 @@ private:
 public:
 	bool setFont(const std::string& fontFilePath, bool bold, bool italic);
 	void setScenarioData(std::vector<adv::TextDatum>& textData, std::vector<std::string>& animationNames);
+	void setTextIndex(size_t nIndex);
 private:
 	sf::Font m_font;
 	std::unique_ptr<sf::Text> m_msgText;

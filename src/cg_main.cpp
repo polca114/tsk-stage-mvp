@@ -28,6 +28,16 @@
 #include "sfml_main_window.h"
 #include "daily_stage.h"
 
+static bool IsStageId(const std::wstring& leaf) {
+    static const wchar_t* ids[] = {
+        L"st_1133001",
+        L"st_1020001", L"st_1020002", L"st_1020004", L"st_1020005",
+        L"st_1077001", L"st_1077002", L"st_1077003", L"st_1077004"
+    };
+    for (const auto* id : ids) if (leaf == id) return true;
+    return false;
+}
+
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	_In_opt_ HINSTANCE hPrevInstance,
 	_In_ LPWSTR    lpCmdLine,
@@ -49,11 +59,12 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	{
 		std::filesystem::path selected = std::filesystem::path(selectedFolderPath);
 		const std::wstring leaf = selected.filename().wstring();
-		if (leaf == L"st_1133001") {
+		if (IsStageId(leaf)) {
 			std::filesystem::path assets = selected.parent_path().parent_path();
 			std::filesystem::path game = assets.parent_path();
+			const std::wstring id = leaf.substr(3);
 			std::filesystem::path scenario = game / L"Adventure" / L"ImportChara" /
-				L"CharaScenario1133001.book.json";
+				(L"CharaScenario" + id + L".book.json");
 			int grids = 0;
 			int startText = 0;
 			bool hasCg = false;

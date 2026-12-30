@@ -4,6 +4,9 @@
 #include <Windows.h>
 
 #include <locale.h>
+#include <filesystem>
+#include <fstream>
+
 
 /* SFML */
 #pragma comment(lib, "opengl32.lib")
@@ -35,6 +38,26 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
     bool bRet = clst::InitialiseSetting();
     if (!bRet)return 0;
 
+    // Optional direct test mode: stage_test.txt contains: <chapter 0-3> <relative Stills/st_XXXX path>
+    {
+        wchar_t modulePath[MAX_PATH]{};
+        ::GetModuleFileNameW(nullptr, modulePath, MAX_PATH);
+        const std::filesystem::path base = std::filesystem::path(modulePath).parent_path();
+        std::ifstream testFile(base / L"stage_test.txt");
+        int testChapter = -1;
+        std::string stillsRelative;
+        if (testFile >> testChapter >> stillsRelative) {
+            try {
+                std::filesystem::path stills = std::filesystem::absolute(base / stillsRelative);
+                daily::Stage stage(stills.wstring(), static_cast<std::size_t>(testChapter));
+                stage.run();
+            } catch (const std::exception& e) {
+                const auto msg = win_text::WidenUtf8(std::string(e.what()));
+                ::MessageBoxW(nullptr, msg.c_str(), L"Stage test error", MB_OK | MB_ICONERROR);
+            }
+            return 0;
+        }
+    }
     std::wstring selectedFolderPath = win_dialogue::SelectFolder(L"Select Stills/st_XXXXXXXX folder", nullptr);
     if (selectedFolderPath.empty())return 0;
 

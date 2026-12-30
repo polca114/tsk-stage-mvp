@@ -147,6 +147,12 @@ class Stage {
         if (existing != items_.end()) { animation(*existing, r); return; }
         auto spec = resources_.sprite(id);
         if (!spec) { log_.row(r, "Sprite resource unresolved; configure daily_assets.json"); return; }
+        // TSK character rows use Arg3 as a stage slot.  In the observed 283/284 data,
+        // Chara1 is the right-hand position and Chara2 the left-hand position.
+        const std::string slot(r.get(Arg3));
+        if (slot == "Chara1") spec->x = W * 0.75f;
+        else if (slot == "Chara2") spec->x = W * 0.25f;
+        else if (slot == "Chara3") spec->x = W * 0.5f;
         Item item; item.id = id; item.spec = *spec;
         if (spec->type == SpriteSpec::Type::Image) {
             item.image = std::make_unique<sf::Texture>();

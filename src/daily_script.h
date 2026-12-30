@@ -28,8 +28,13 @@ struct Row {
     }
     Kind kind() const {
         const auto c = get(Command);
-        if (c.empty())
-            return get(Text).empty() && get(Voice).empty() ? Kind::Empty : Kind::Dialogue;
+        if (c.empty()) {
+            if (!get(Text).empty() || !get(Voice).empty()) return Kind::Dialogue;
+            // TSK's character-show rows use an empty command with Arg1 = sprite id,
+            // Arg3 = Chara1/Chara2, and the pose/skin in SpineAnim/Skin.
+            if (!get(Arg1).empty() && !get(Arg3).empty()) return Kind::Sprite;
+            return Kind::Empty;
+        }
         if (c.front() == '*') return Kind::Label;
         if (c == "Bg") return Kind::Bg;
         if (c == "Sprite") return Kind::Sprite;

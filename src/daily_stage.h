@@ -107,6 +107,13 @@ class Stage {
     }
     void animation(Item& item, const Row& r) {
         if (!item.spine) return;
+        if (!r.get(Skin).empty()) {
+            const std::string skin(r.get(Skin));
+            item.spine->setSkinByName(skin.c_str());
+            const char* current = item.spine->getCurrentSkinName();
+            if (!current || skin != current)
+                log_.row(r, "Skin not confirmed by player: " + skin);
+        }
         std::string name(r.get(SpineAnim));
         if (name.empty() && !item.spec.animation.empty() &&
             !item.spine->getCurrentAnimationName()) name = item.spec.animation;
@@ -123,8 +130,8 @@ class Stage {
             if (valid) item.spine->setTimeScale(speed);
             else log_.row(r, "Unsupported AnimSpd");
         }
-        if (!r.get(Skin).empty() || !r.get(SpineSubAnim).empty() || !r.get(AnimCompType).empty())
-            log_.row(r, "Skin/SubAnim/AnimCompType not implemented by MVP");
+        if (!r.get(SpineSubAnim).empty() || !r.get(AnimCompType).empty())
+            log_.row(r, "SubAnim/AnimCompType not implemented by MVP");
     }
     void sprite(const Row& r) {
         const std::string id(r.get(Arg1));

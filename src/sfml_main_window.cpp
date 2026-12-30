@@ -1,4 +1,4 @@
-﻿
+
 
 #include "sfml_main_window.h"
 
@@ -329,7 +329,7 @@ void CSfmlMainWindow::setSpinePlayerSize()
 
 void CSfmlMainWindow::resetSpinePlayerScale()
 {
-	static constexpr float kDefaultZoomOffset = 0.25f;
+	static constexpr float kDefaultZoomOffset = 0.0f;
 
 	m_sfmlSpinePlayer->resetScale();
 
@@ -396,18 +396,12 @@ bool CSfmlMainWindow::setFont(const std::string& fontFilePath, bool bold, bool i
 	m_helpText->setCharacterSize(m_msgText->getCharacterSize() / 2);
 
 	static constexpr char32_t help[] =
-		U"[C] Toggle text colour\n"
-		U"[F] Fit window to the monitor width/height\n"
-		U"[H] Hide help\n"
-		U"[S] Save image\n"
-		U"[T] Hide scene text\n"
-		U"[Scroll] Scale up/down; with Ctrl to zoom in/out\n"
-		U"[Left-pressed + scroll] Speed up/down the animation\n"
-		U"[Left-drag] Move view-point\n"
-		U"[Middle-click] Reset scale, speed, and view-point\n"
-		U"[Right-pressed + Left-click] Move window\n"
-		U"[←|→; Right-pressed + scroll] Fast forward/rewind the scene text\n"
-		U"[↑|↓] Open the next/prev. folder\n";
+		U"[Enter]下一句 [←/→, PgUp/PgDn]翻剧情\n"
+		U"[Space]下一动作 [↑/↓]切形态 [Esc]退出\n"
+		U"[Z/X 或 -/+]速度 按键 [ 和 ] 缩放\n"
+		U"[I/J/K/L 或 A/D/W]移动视角 [R]重置\n"
+		U"[C]颜色 [F]适应 [S]保存 [T]文字 [Q]同步 [H]帮助 [M]移窗\n"
+		U"[左键拖动]视角 [滚轮]兼容\n";
 	m_helpText->setString(help);
 
 	return true;

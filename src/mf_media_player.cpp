@@ -1,11 +1,13 @@
-﻿
+
 
 #include <atlbase.h>
 #include <mfapi.h>
+#include <oleauto.h>
 
 #include "mf_media_player.h"
 
 #pragma comment (lib,"Mfplat.lib")
+#pragma comment (lib,"OleAut32.lib")
 
 CMfMediaPlayerNotify::CMfMediaPlayerNotify(void* pMediaPlayer)
 	:m_pMediaPlayer(pMediaPlayer)
@@ -108,7 +110,8 @@ bool CMfMediaPlayer::play(const wchar_t* filePath)
 	{
 		if (filePath != nullptr)
 		{
-			HRESULT hr = m_pMfEngineEx->SetSource(const_cast<BSTR>(filePath));
+			BSTR source = SysAllocString(filePath);
+			HRESULT hr = source ? m_pMfEngineEx->SetSource(source) : E_OUTOFMEMORY;
 		}
 		return SUCCEEDED(m_pMfEngineEx->Play());
 	}

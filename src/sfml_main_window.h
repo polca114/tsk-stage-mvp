@@ -1,4 +1,4 @@
-﻿#ifndef SFML_MAIN_WINDOW_H_
+#ifndef SFML_MAIN_WINDOW_H_
 #define SFML_MAIN_WINDOW_H_
 
 #include <memory>
@@ -43,7 +43,7 @@ private:
 
 	struct WindowStyle
 	{
-		bool toFitToMonitorHeight;
+		bool toFitToMonitorHeight = true;
 	};
 
 	struct SceneState

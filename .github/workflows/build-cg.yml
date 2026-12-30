@@ -1,0 +1,46 @@
+name: Build CG Player
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+jobs:
+  build-cg:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare directories
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path x64\Release,x64\Debug | Out-Null
+      - name: Fetch dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path src\deps\SFML-3.0.2,src\deps\spine-cpp-4.0,src\deps\nlohmann,src\deps\_tmp | Out-Null
+          curl.exe -L --retry 5 --retry-delay 3 -o sfml.zip 'https://github.com/SFML/SFML/releases/download/3.0.2/SFML-3.0.2-Windows.VS2022.x64.zip'
+          if ((Get-Item sfml.zip).Length -lt 1000000) { throw 'SFML download invalid' }
+          Expand-Archive sfml.zip -DestinationPath src\deps\_tmp -Force
+          Copy-Item src\deps\_tmp\SFML-3.0.2\include -Destination src\deps\SFML-3.0.2 -Recurse -Force
+          Copy-Item src\deps\_tmp\SFML-3.0.2\lib -Destination src\deps\SFML-3.0.2 -Recurse -Force
+          curl.exe -L --retry 5 --retry-delay 3 -o spine.zip 'https://github.com/EsotericSoftware/spine-runtimes/archive/refs/heads/4.0.zip'
+          Expand-Archive spine.zip -DestinationPath src\deps\_tmp -Force
+          Copy-Item src\deps\_tmp\spine-runtimes-4.0\spine-cpp\spine-cpp\include -Destination src\deps\spine-cpp-4.0 -Recurse -Force
+          Copy-Item src\deps\_tmp\spine-runtimes-4.0\spine-cpp\spine-cpp\src -Destination src\deps\spine-cpp-4.0 -Recurse -Force
+          curl.exe -L --retry 5 --retry-delay 3 -o src\deps\nlohmann\json.hpp 'https://github.com/nlohmann/json/releases/download/v3.12.0/json.hpp'
+      - name: Build CG Release x64
+        shell: pwsh
+        run: |
+          Copy-Item src\cg_main.cpp src\main.cpp -Force
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          & $msbuild project\TwincleStarKnightsPlayer.vcxproj /p:Configuration=Release /p:Platform=x64 /m /v:minimal
+      - name: Package CG
+        shell: pwsh
+        run: |
+          if (!(Test-Path project\x64\Release\TwincleStarKnightsPlayer.exe)) { throw 'EXE not found' }
+          if (Test-Path x64\Release) { Copy-Item x64\Release\*.dll project\x64\Release -Force -ErrorAction SilentlyContinue }
+          Get-ChildItem project\x64\Release | Format-Table Name,Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TSK-CG-win64
+          path: project/x64/Release/**
+          if-no-files-found: error

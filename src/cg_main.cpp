@@ -1,10 +1,12 @@
-﻿
+
 #include <winsdkver.h>
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN 
 #include <Windows.h>
 
 #include <locale.h>
+#include <filesystem>
+#include <fstream>
 
 /* SFML */
 #pragma comment(lib, "opengl32.lib")
@@ -24,6 +26,7 @@
 #include "win_filesystem.h"
 #include "clst.h"
 #include "sfml_main_window.h"
+#include "daily_stage.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	_In_opt_ HINSTANCE hPrevInstance,
@@ -37,6 +40,32 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 
 	std::wstring selectedFolderPath = win_dialogue::SelectFolder(L"Select Stills/st_XXXXXXXX folder", nullptr);
 	if (selectedFolderPath.empty())return 0;
+
+	// 283 has downloaded stage assets: play its daily story and CG through the
+	// stage player. Other forms keep the original CG player.
+	{
+		std::filesystem::path selected = std::filesystem::path(selectedFolderPath);
+		const std::wstring leaf = selected.filename().wstring();
+		if (leaf == L"st_1133001") {
+			std::filesystem::path assets = selected.parent_path().parent_path();
+			std::filesystem::path game = assets.parent_path();
+			std::filesystem::path scenario = game / L"Adventure" / L"ImportChara" /
+				L"CharaScenario1133001.book.json";
+			int grids = 0;
+			try {
+				std::ifstream f(scenario);
+				daily::Json j = daily::Json::parse(f);
+				grids = static_cast<int>(j.at("importGridList").size());
+			} catch (...) { grids = 0; }
+			if (grids > 0) {
+				try {
+					daily::Stage stage(selectedFolderPath, grids >= 5 ? 4 : 0);
+					stage.run();
+					return 0;
+				} catch (...) { /* fall back to CG player */ }
+			}
+		}
+	}
 
 	std::vector<std::wstring> folderPaths;
 	size_t nFolderPathIndex = 0;

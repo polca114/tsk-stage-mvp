@@ -330,6 +330,12 @@ public:
         }
     }
     fs::path background(std::string_view id) { return asset("backgrounds", id, bg_, nullptr, imageFile); }
+    fs::path cgStill(std::string_view id) {
+        if (id.empty()) return {};
+        const auto name = pathOf(id).filename();
+        const auto p = layout_.assets / L"Stills" / name / (name.wstring() + L".png");
+        return regular(p) ? p : fs::path{};
+    }
     fs::path bgm(std::string_view id) { return asset("bgm", id, bgm_, &sound_, audioFile); }
     fs::path se(std::string_view id) { return asset("se", id, se_, &sound_, audioFile); }
     fs::path voice(std::string_view id) {

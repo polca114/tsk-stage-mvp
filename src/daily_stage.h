@@ -79,6 +79,7 @@ class Stage {
     sf::RenderTexture stage_;
     sf::Font font_;
     std::unique_ptr<sf::Texture> bg_;
+    bool bgIsStill_ = false;
     std::vector<Item> items_;
     sf::String title_;
     std::unique_ptr<sf::Text> message_;
@@ -97,13 +98,23 @@ class Stage {
         return value;
     }
     void setBackground(const Row& r) {
-        if (r.get(Arg1).empty()) { bg_.reset(); return; }
+        if (r.get(Arg1).empty()) { bg_.reset(); bgIsStill_ = false; return; }
         const auto p = resources_.background(r.get(Arg1));
         if (p.empty()) { log_.row(r, "Background not found; keeping previous"); return; }
         auto texture = std::make_unique<sf::Texture>();
         if (!texture->loadFromFile(p)) { log_.row(r, "Background decode failed: " + utf8(p)); return; }
         texture->setSmooth(true);
         bg_ = std::move(texture);
+        bgIsStill_ = false;
+    }
+    void setCgBackground(const Row& r) {
+        const auto p = resources_.cgStill(r.get(Arg1));
+        if (p.empty()) { log_.row(r, "CG still not found; keeping previous"); return; }
+        auto texture = std::make_unique<sf::Texture>();
+        if (!texture->loadFromFile(p)) { log_.row(r, "CG still decode failed: " + utf8(p)); return; }
+        texture->setSmooth(true);
+        bg_ = std::move(texture);
+        bgIsStill_ = true;
     }
     void animation(Item& item, const Row& r) {
         if (!item.spine) return;
@@ -239,6 +250,7 @@ class Stage {
         case Kind::Sprite: sprite(r); break;
         case Kind::SpriteOff: removeSprite(r, false); break;
         case Kind::CharacterOff: removeSprite(r, true); break;
+        case Kind::BgEvent: setCgBackground(r); break;
         case Kind::Bgm: {
             const auto p = resources_.bgm(r.get(Arg1));
             if (p.empty()) log_.row(r, "BGM not found; keeping previous");
@@ -331,7 +343,7 @@ class Stage {
     }
     void draw() {
         stage_.clear(sf::Color::Black);
-        if (bg_) fitImage(stage_, *bg_, W / 2.f, H / 2.f, 1.f, true);
+        if (bg_) fitImage(stage_, *bg_, W / 2.f, H / 2.f, 1.f, !bgIsStill_);
         drawItems();
         if (!title_.isEmpty()) {
             sf::Text text(font_);

@@ -16,7 +16,7 @@ enum Column : std::size_t {
 };
 enum class Kind {
     Empty, Label, Dialogue, Bg, Sprite, SpriteOff, CharacterOff,
-    Bgm, StopBgm, Se, FadeOut, FadeIn, HideMessageWindow,
+    Bgm, StopBgm, Se, BgEvent, FadeOut, FadeIn, HideMessageWindow,
     ShowMessageWindow, Wait, EndScenario, Unsupported
 };
 struct Row {
@@ -43,6 +43,7 @@ struct Row {
         if (c == "Bgm") return Kind::Bgm;
         if (c == "StopBgm") return Kind::StopBgm;
         if (c == "Se") return Kind::Se;
+        if (c == "BgEvent") return Kind::BgEvent;
         if (c == "FadeOut") return Kind::FadeOut;
         if (c == "FadeIn") return Kind::FadeIn;
         if (c == "HideMessageWindow") return Kind::HideMessageWindow;

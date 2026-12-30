@@ -70,8 +70,8 @@ inline bool flag(const Json& j, const char* key) {
 inline std::vector<Row> loadRows(const fs::path& file, std::size_t chapter, Log& log) {
     const auto book = readJson(file);
     const auto& grids = book.at("importGridList");
-    if (!grids.is_array() || grids.size() != 5 || chapter >= 4)
-        throw std::runtime_error("Expected five grids and daily chapter 0..3");
+    if (!grids.is_array() || grids.empty() || chapter >= grids.size())
+        throw std::runtime_error("Expected scene grids and a valid chapter");
     const auto& rows = grids.at(chapter).at("rows");
     if (!rows.is_array()) throw std::runtime_error("rows is not an array");
     std::vector<Row> result;
